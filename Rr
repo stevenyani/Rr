@@ -1,25 +1,25 @@
-
-<html lang="zh-Hant" class="dark">
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
 <head>
     <meta charset="UTF-8">
     <!-- iPhone 全螢幕 PWA 與安全邊界設定 (Dynamic Island / 瀏海 / Home Bar) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="RR 呼吸計算器">
+    <meta name="apple-mobile-web-app-title" content="救護滴速與RR計算器">
     <meta name="theme-color" content="#090D16">
 
-    <!-- 內嵌 SVG Data URI 醫療呼吸波紋圖示 (加入主畫面時使用) -->
+    <!-- 內嵌 SVG Data URI 醫療圖示 -->
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23090D16'/%3E%3Crect x='8' y='8' width='164' height='164' rx='34' fill='none' stroke='%2306B6D4' stroke-opacity='0.35' stroke-width='3'/%3E%3Cpath d='M22 96 H50 L64 62 L82 124 L100 48 L118 112 L132 96 H158' fill='none' stroke='%2322D3EE' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='144' cy='46' r='10' fill='%2310B981'/%3E%3C/svg%3E">
 
-    <title>每分鐘呼吸次數 (RR) 計算器</title>
+    <title>點滴直式 (IV) & 呼吸頻率 (RR) - 低光救護護眼計算器</title>
 
-    <!-- 載入 Tailwind CSS -->
+    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
+    <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -27,20 +27,24 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
                         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
                     },
                     colors: {
-                        medical: {
-                            bg: '#090D16',
-                            card: '#111827',
-                            surface: '#1F2937',
-                            accent: '#06B6D4',
-                            pulse: '#22D3EE',
-                            success: '#10B981',
-                            warning: '#F59E0B',
-                            danger: '#EF4444',
-                        }
+                        nightBg: '#090D16',
+                        cardNavy: '#111827',
+                        panelDark: '#131B2E',
+                        borderSlate: '#1E293B',
+                        cyanPrimary: '#06B6D4',
+                        cyanBright: '#22D3EE',
+                        iceText: '#F8FAFC',
+                        slateLabel: '#94A3B8',
+                        emeraldMatch: '#10B981',
+                        emeraldBright: '#34D399',
+                        amberSlow: '#F59E0B',
+                        amberBright: '#FBBF24',
+                        crimsonFast: '#EF4444',
+                        crimsonBright: '#F87171',
                     }
                 }
             }
@@ -48,7 +52,7 @@
     </script>
 
     <style>
-        /* 防止移動端雙擊縮放、長按選取與橡皮筋回彈滾動 */
+        /* 低光救護護眼底色與防止雙擊縮放、長按選取、橡皮筋回彈 */
         * {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
@@ -58,31 +62,70 @@
 
         html, body {
             background-color: #090D16;
-            color: #F3F4F6;
-            overflow: hidden;
+            color: #F8FAFC;
             overscroll-behavior: none;
             touch-action: manipulation;
         }
 
         /* 適配 iPhone 動態島 / 瀏海與底部 Home 橫條安全區域 */
-        .safe-app-shell {
-            padding-top: calc(0.75rem + env(safe-area-inset-top));
-            padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-            padding-left: calc(0.75rem + env(safe-area-inset-left));
-            padding-right: calc(0.75rem + env(safe-area-inset-right));
+        .safe-shell {
+            padding-top: calc(0.5rem + env(safe-area-inset-top));
+            padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+            padding-left: calc(0.5rem + env(safe-area-inset-left));
+            padding-right: calc(0.5rem + env(safe-area-inset-right));
         }
 
         @media (min-width: 640px) {
-            .safe-app-shell {
-                padding-top: calc(1.25rem + env(safe-area-inset-top));
-                padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
-                padding-left: calc(1.25rem + env(safe-area-inset-left));
-                padding-right: calc(1.25rem + env(safe-area-inset-right));
+            .safe-shell {
+                padding-top: calc(1rem + env(safe-area-inset-top));
+                padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+                padding-left: calc(1rem + env(safe-area-inset-left));
+                padding-right: calc(1rem + env(safe-area-inset-right));
             }
         }
 
-        /* 點擊波紋動畫 */
-        @keyframes rippleEffect {
+        /* 隱藏數字輸入框預設箭嘴 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* IV 盲點區波紋擴散動畫 */
+        @keyframes sonarRipple {
+            0% {
+                transform: scale(0.92);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.28);
+                opacity: 0;
+            }
+        }
+
+        .iv-tap-ripple {
+            animation: sonarRipple 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* IV 按下瞬間高對比微光閃爍 */
+        @keyframes blindSpotFlash {
+            0% {
+                opacity: 0.45;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .iv-flash-overlay {
+            animation: blindSpotFlash 0.28s ease-out forwards;
+        }
+
+        /* RR 呼吸點擊波紋動畫 */
+        @keyframes rrRippleEffect {
             0% {
                 transform: translate(-50%, -50%) scale(0);
                 opacity: 0.72;
@@ -93,248 +136,979 @@
             }
         }
 
-        .tap-ripple {
+        .rr-tap-ripple {
             position: absolute;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(34, 211, 238, 0.65) 0%, rgba(6, 182, 212, 0) 70%);
             width: 150px;
             height: 150px;
             pointer-events: none;
-            animation: rippleEffect 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: rrRippleEffect 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* 邊框短暫閃光回饋 */
-        @keyframes borderFlash {
+        /* RR 邊框短暫閃光回饋 */
+        @keyframes rrBorderFlash {
             0% {
                 box-shadow: inset 0 0 0 4px rgba(34, 211, 238, 0.85), 0 0 25px rgba(34, 211, 238, 0.32);
                 background-color: rgba(6, 182, 212, 0.13);
             }
             100% {
-                box-shadow: inset 0 0 0 1px rgba(55, 65, 81, 0.5), 0 0 0 rgba(34, 211, 238, 0);
-                background-color: rgba(17, 24, 39, 0.6);
+                box-shadow: inset 0 0 0 1px rgba(30, 41, 59, 0.8), 0 0 0 rgba(34, 211, 238, 0);
+                background-color: rgba(19, 27, 46, 0.75);
             }
         }
 
-        .flash-active {
-            animation: borderFlash 0.35s ease-out forwards;
+        .rr-flash-active {
+            animation: rrBorderFlash 0.35s ease-out forwards;
+        }
+
+        /* 平滑狀態顏色過渡 */
+        .panel-transition {
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
     </style>
 </head>
-<body class="h-[100dvh] w-screen flex flex-col justify-between safe-app-shell select-none">
+<body class="min-h-[100dvh] w-full flex items-center justify-center safe-shell bg-[#090D16]">
 
-    <!-- 頂部資訊列：狀態、防休眠狀態、經過時間、基準里程碑 -->
-    <header class="w-full max-w-2xl mx-auto flex flex-col gap-2 shrink-0 z-10">
-        <div class="flex items-center justify-between gap-2 bg-medical-card/90 border border-gray-800 rounded-2xl px-3.5 py-2.5 shadow-lg">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div id="status-dot" class="w-3 h-3 rounded-full bg-gray-600 shrink-0 transition-colors duration-300"></div>
+    <!-- 主整合容器卡片 -->
+    <div id="app-shell" class="w-full max-w-[440px] bg-[#111827] rounded-[30px] border border-[#38BDF8]/25 shadow-[0_0_40px_rgba(6,182,212,0.08)] overflow-hidden flex flex-col px-3.5 py-3.5 sm:px-5 sm:py-5 relative">
+
+        <!-- 頂部統一切換制列 (Segmented Switch) -->
+        <header class="w-full mb-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-cyanPrimary/15 border border-cyanPrimary/30 flex items-center justify-center shrink-0">
+                        <!-- 點滴 / 心肺圖示 -->
+                        <svg id="header-mode-icon" class="w-4 h-4 text-cyanBright" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.25c-.4 0-.77.19-1 .51C9.15 5.38 5 11.45 5 15.25 5 19.12 8.13 22.25 12 22.25s7-3.13 7-7c0-3.8-4.15-9.87-6-12.49-.23-.32-.6-.51-1-.51z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="header-title" class="text-[17px] font-black tracking-wide text-iceText leading-tight truncate">點滴直式</h1>
+                        <p id="header-subtitle" class="text-[10px] font-bold text-cyanBright/80 tracking-wider truncate">LOW-LIGHT EMS · IV DRIP</p>
+                    </div>
+                </div>
+
+                <!-- 切換器右方：IV 顯示聲震開關與重設；RR 顯示防休眠狀態徽章 -->
+                <div id="iv-header-actions" class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-toggle-feedback" type="button" title="切換盲點提示音與震動" class="h-8 px-2.5 rounded-full border border-cyanPrimary/40 bg-cyanPrimary/15 text-cyanBright flex items-center gap-1 active:scale-95 transition-all">
+                        <svg id="icon-sound-on" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        <svg id="icon-sound-off" class="w-3.5 h-3.5 hidden text-slateLabel" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                        </svg>
+                        <span id="feedback-status-text" class="text-[10px] font-extrabold">聲震開</span>
+                    </button>
+
+                    <button id="btn-reset-all" type="button" title="全部重設為預設值" class="w-8 h-8 rounded-full border border-borderSlate bg-[#131B2E] text-slateLabel hover:text-iceText hover:border-cyanPrimary/50 flex items-center justify-center active:scale-90 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="rr-header-actions" class="hidden items-center shrink-0">
+                    <span id="wakelock-badge" title="螢幕防休眠狀態" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-[#131B2E] text-slateLabel border border-borderSlate transition-colors duration-300">
+                        <span id="wakelock-dot" class="w-1.5 h-1.5 rounded-full bg-slateLabel"></span>
+                        <span id="wakelock-text">防休眠檢查中</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 統一切換制 (Segmented Switch)：點滴直式 (IV) <-> 呼吸頻率 (RR) -->
+            <div role="tablist" aria-label="切換計算器模式" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#090D16] border border-borderSlate">
+                <button id="tab-switch-iv" role="tab" type="button" aria-selected="true"
+                        class="py-2 px-3 rounded-xl text-xs sm:text-[13px] font-black tracking-wide bg-cyanPrimary text-[#090D16] shadow-[0_0_14px_rgba(6,182,212,0.4)] transition-all flex items-center justify-center gap-1.5">
+                    <span>💧 點滴直式 (IV)</span>
+                </button>
+                <button id="tab-switch-rr" role="tab" type="button" aria-selected="false"
+                        class="py-2 px-3 rounded-xl text-xs sm:text-[13px] font-extrabold tracking-wide text-slateLabel hover:text-iceText bg-transparent transition-all flex items-center justify-center gap-1.5">
+                    <span>🫁 呼吸頻率 (RR)</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- =====================================================================
+             視圖一：點滴直式 (IV Drip) 計算器
+             ===================================================================== -->
+        <div id="view-iv" class="flex flex-col justify-between">
+            <!-- 點滴參數輸入區（直式算式排版） -->
+            <section aria-label="點滴參數設定" class="flex flex-col items-center">
+                <!-- 分子：容量 × 滴數 -->
+                <div class="w-full grid grid-cols-[1fr_auto_1fr] items-end gap-1.5">
+                    <!-- 左欄：容量 (預設 100 mL) -->
+                    <div class="flex flex-col items-center">
+                        <label for="input-volume" class="text-[11px] font-bold text-slateLabel mb-1">容量</label>
+                        <div class="w-full bg-[#131B2E] border border-[#1E293B] rounded-2xl px-2.5 py-1.5 flex items-baseline justify-between focus-within:border-cyanBright focus-within:ring-2 focus-within:ring-cyanPrimary/25 transition-all">
+                            <input id="input-volume" type="number" inputmode="decimal" min="1" max="9999" value="100" class="w-full text-center text-[22px] font-black text-iceText bg-transparent outline-none">
+                            <span class="text-[11px] font-bold text-slateLabel ml-1 shrink-0">mL</span>
+                        </div>
+                        <!-- 快速容量小標籤 (100, 200, 500) -->
+                        <div class="flex gap-1 mt-1.5 w-full justify-center">
+                            <button type="button" data-vol="100" class="quick-vol text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-cyanPrimary text-[#090D16] transition-colors">100</button>
+                            <button type="button" data-vol="200" class="quick-vol text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">200</button>
+                            <button type="button" data-vol="500" class="quick-vol text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">500</button>
+                        </div>
+                    </div>
+
+                    <!-- 中間乘號 -->
+                    <div class="pb-7 text-cyanBright font-black text-lg select-none">×</div>
+
+                    <!-- 右欄：滴數係數 (預設 20 gtt/mL) -->
+                    <div class="flex flex-col items-center">
+                        <label for="input-factor" class="text-[11px] font-bold text-slateLabel mb-1">滴數</label>
+                        <div class="w-full bg-[#131B2E] border border-[#1E293B] rounded-2xl px-2.5 py-1.5 flex items-baseline justify-between focus-within:border-cyanBright focus-within:ring-2 focus-within:ring-cyanPrimary/25 transition-all">
+                            <input id="input-factor" type="number" inputmode="numeric" min="1" max="100" value="20" class="w-full text-center text-[22px] font-black text-iceText bg-transparent outline-none">
+                            <span class="text-[10px] font-bold text-slateLabel ml-0.5 shrink-0">gtt/mL</span>
+                        </div>
+                        <!-- 快速滴數係數小標籤 -->
+                        <div class="flex gap-1 mt-1.5 w-full justify-center">
+                            <button type="button" data-fac="10" class="quick-fac text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">10</button>
+                            <button type="button" data-fac="15" class="quick-fac text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">15</button>
+                            <button type="button" data-fac="20" class="quick-fac text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-cyanPrimary text-[#090D16] transition-colors">20</button>
+                            <button type="button" data-fac="60" class="quick-fac text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">60</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 直式分數發光分隔線 -->
+                <div class="w-full h-[2px] bg-gradient-to-r from-transparent via-cyanPrimary/70 to-transparent rounded-full my-2.5"></div>
+
+                <!-- 分母：時間 + 單位切換按鈕 + 快速時間標籤 -->
+                <div class="flex flex-col items-center w-full mb-3">
+                    <div class="flex items-center justify-center gap-2 w-full">
+                        <span class="text-[11px] font-bold text-slateLabel">時間</span>
+                        <div class="w-28 bg-[#131B2E] border border-[#1E293B] rounded-xl px-2.5 py-1 focus-within:border-cyanBright focus-within:ring-2 focus-within:ring-cyanPrimary/25 transition-all">
+                            <input id="input-time" type="number" inputmode="decimal" min="0.1" max="9999" value="60" class="w-full text-center text-[22px] font-black text-iceText bg-transparent outline-none">
+                        </div>
+                        <button id="btn-time-unit" type="button" class="h-[40px] px-3.5 rounded-xl bg-cyanPrimary hover:bg-cyanBright text-[#090D16] font-black text-[14px] shadow-[0_0_12px_rgba(6,182,212,0.35)] active:scale-95 transition-all flex items-center gap-1">
+                            <span id="time-unit-label">分鐘</span>
+                            <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- 快速時間選項 -->
+                    <div id="quick-time-container" class="flex gap-1.5 mt-1.5 justify-center">
+                        <button type="button" data-time="15" class="quick-time text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">15分</button>
+                        <button type="button" data-time="30" class="quick-time text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">30分</button>
+                        <button type="button" data-time="60" class="quick-time text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-cyanPrimary text-[#090D16] transition-colors">60分</button>
+                        <button type="button" data-time="120" class="quick-time text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors">2小時</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 目標滴數 vs 實際滴速狀態比對面板 -->
+            <section id="comparison-panel" aria-live="polite" class="panel-transition w-full bg-[#131B2E] border-2 border-[#38BDF8]/30 rounded-[22px] px-3.5 py-3 mb-3.5 shadow-inner">
+                <div class="grid grid-cols-[54px_1fr_1fr] items-center text-center mb-1">
+                    <div></div>
+                    <div class="text-[11px] font-extrabold text-cyanBright tracking-wider" id="header-target">應該</div>
+                    <div class="text-[11px] font-extrabold text-slateLabel tracking-wider" id="header-actual">你而家</div>
+                </div>
+
+                <!-- 1 秒列 -->
+                <div class="grid grid-cols-[54px_1fr_1fr] items-center text-center py-0.5">
+                    <div class="text-[14px] font-extrabold text-slateLabel text-left pl-1">1 秒</div>
+                    <div class="flex items-baseline justify-center gap-1">
+                        <span id="target-1s-round" class="text-[28px] leading-none font-black text-iceText">1</span>
+                        <span class="text-xs font-bold text-cyanBright">滴</span>
+                        <span id="target-1s-exact" class="text-[11px] font-bold text-slateLabel">(0.6)</span>
+                    </div>
+                    <div id="actual-1s-container" class="flex items-baseline justify-center gap-1">
+                        <span class="w-7 h-1.5 bg-slateLabel/30 rounded-full inline-block my-2"></span>
+                    </div>
+                </div>
+
+                <!-- 2 秒列 -->
+                <div class="grid grid-cols-[54px_1fr_1fr] items-center text-center py-0.5 mt-0.5">
+                    <div class="text-[14px] font-extrabold text-slateLabel text-left pl-1">2 秒</div>
+                    <div class="flex items-baseline justify-center gap-1">
+                        <span id="target-2s-round" class="text-[28px] leading-none font-black text-iceText">1</span>
+                        <span class="text-xs font-bold text-cyanBright">滴</span>
+                        <span id="target-2s-exact" class="text-[11px] font-bold text-slateLabel">(1.1)</span>
+                    </div>
+                    <div id="actual-2s-container" class="flex items-baseline justify-center gap-1">
+                        <span class="w-7 h-1.5 bg-slateLabel/30 rounded-full inline-block my-2"></span>
+                    </div>
+                </div>
+
+                <!-- 底部狀態提示文字 -->
+                <div class="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-center">
+                    <p id="status-message" class="text-xs font-extrabold text-cyanBright tracking-wide">
+                        畫面變綠就差唔多岩
+                    </p>
+                </div>
+            </section>
+
+            <!-- 「篤篤板」超大拇指盲點操作區 -->
+            <section aria-label="篤篤板盲點手動測速" class="flex flex-col items-center w-full">
+                <div class="w-full flex items-center justify-between px-1 mb-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyanBright animate-ping"></span>
+                        <h2 class="text-[13px] font-black text-iceText">篤篤板 · 盲點測速區</h2>
+                    </div>
+
+                    <button id="btn-reset-tap" type="button" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#1E293B] text-cyanBright border border-cyanPrimary/40 active:scale-95 transition-transform">
+                        重置測速
+                    </button>
+                </div>
+
+                <div id="btn-tap" role="button" tabindex="0" aria-label="望住滴壺，每滴篤一下" class="relative w-full h-[168px] rounded-[26px] bg-[#0B1120] border-2 border-cyanPrimary/50 shadow-[inset_0_0_24px_rgba(6,182,212,0.12)] flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-[0.985] transition-all select-none">
+                    <!-- 四角盲點觸覺視覺定位標記 -->
+                    <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-cyanBright/60 rounded-tl-md pointer-events-none"></div>
+                    <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-cyanBright/60 rounded-tr-md pointer-events-none"></div>
+                    <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-cyanBright/60 rounded-bl-md pointer-events-none"></div>
+                    <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-cyanBright/60 rounded-br-md pointer-events-none"></div>
+
+                    <!-- 餘光全區閃爍層 -->
+                    <div id="iv-flash-layer" class="absolute inset-0 pointer-events-none opacity-0"></div>
+
+                    <!-- 動態波紋容器 -->
+                    <div id="iv-ripple-container" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+                    <!-- 中央雙環高對比青色「篤」核心目標 -->
+                    <div id="tap-inner-ring" class="relative z-10 w-[108px] h-[108px] rounded-full border-[3px] border-cyanBright bg-[#131B2E]/90 shadow-[0_0_20px_rgba(34,211,238,0.28)] flex flex-col items-center justify-center pointer-events-none transition-colors duration-300">
+                        <div class="w-[92px] h-[92px] rounded-full border border-cyanPrimary/40 flex flex-col items-center justify-center">
+                            <span id="tap-main-char" class="text-[32px] font-black text-cyanBright leading-none tracking-widest">篤</span>
+                            <span id="tap-counter-badge" class="hidden text-[10px] font-extrabold text-iceText mt-1 bg-cyanPrimary/25 px-2 py-0.5 rounded-full">已篤 1 下</span>
+                        </div>
+                    </div>
+
+                    <p id="tap-hint" class="relative z-10 mt-2 text-[11px] font-extrabold text-slateLabel pointer-events-none">望住滴壺，成個框任篤 · 再篤一下出速度</p>
+                </div>
+
+                <!-- 底部總滴速與流速參考 -->
+                <div class="mt-2.5 pt-2 border-t border-[#1E293B] w-full flex items-center justify-center gap-4 text-[11px] font-bold text-slateLabel">
+                    <span>目標：<strong id="summary-gtt-min" class="text-cyanBright text-xs">33</strong> gtt/min</span>
+                    <span class="text-[#1E293B]">|</span>
+                    <span>流速：<strong id="summary-ml-hr" class="text-cyanBright text-xs">100</strong> mL/hr</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================================================
+             視圖二：呼吸頻率 (RR) 計算器
+             ===================================================================== -->
+        <div id="view-rr" class="hidden flex-col justify-between gap-2.5">
+            <!-- RR 狀態、經過時間與 15s/30s/60s 里程碑列 -->
+            <div class="flex items-center justify-between gap-2 bg-[#131B2E] border border-borderSlate rounded-2xl px-3 py-2">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <h1 class="text-sm sm:text-base font-bold tracking-wide text-gray-100 truncate">
-                            呼吸頻率計算器 <span class="text-cyan-400 font-mono text-xs">RR</span>
-                        </h1>
-                        <!-- Wake Lock 螢幕常亮狀態徽章 -->
-                        <span id="wakelock-badge" title="螢幕防休眠狀態"
-                              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-gray-800 text-gray-400 border border-gray-700/80 transition-colors duration-300">
-                            <span id="wakelock-dot" class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
-                            <span id="wakelock-text">防休眠檢查中</span>
-                        </span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="rr-status-dot" class="w-2.5 h-2.5 rounded-full bg-slateLabel shrink-0 transition-colors duration-300"></span>
+                        <span id="rr-status-text" class="text-[11px] font-bold text-slateLabel truncate">待機中・首次點擊自動計時</span>
                     </div>
-                    <p id="status-text" class="text-[11px] text-gray-400 truncate">待機中・首次點擊自動開始計時</p>
+                    <div class="flex items-center gap-1 mt-1" id="rr-milestones">
+                        <span id="badge-15" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-[#090D16] text-slateLabel border border-borderSlate transition-all duration-300">15s</span>
+                        <span id="badge-30" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-[#090D16] text-slateLabel border border-borderSlate transition-all duration-300">30s</span>
+                        <span id="badge-60" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-[#090D16] text-slateLabel border border-borderSlate transition-all duration-300">60s</span>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 計時器與里程碑徽章 -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <div class="flex gap-1" id="milestones">
-                    <span id="badge-15" class="px-1.5 sm:px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-gray-800 text-gray-500 border border-gray-700 transition-all duration-300">15s</span>
-                    <span id="badge-30" class="px-1.5 sm:px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-gray-800 text-gray-500 border border-gray-700 transition-all duration-300">30s</span>
-                    <span id="badge-60" class="px-1.5 sm:px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-gray-800 text-gray-500 border border-gray-700 transition-all duration-300">60s</span>
-                </div>
-                <div class="text-right pl-2 border-l border-gray-800">
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">經過時間</div>
-                    <div id="elapsed-time" class="font-mono text-lg sm:text-xl font-bold text-cyan-300 leading-none">
-                        00.0<span class="text-xs text-gray-400 ml-0.5">s</span>
+                <div class="text-right pl-2 border-l border-borderSlate shrink-0">
+                    <div class="text-[10px] font-bold text-slateLabel uppercase tracking-wider">經過時間</div>
+                    <div id="rr-elapsed-time" class="font-mono text-xl font-black text-cyanBright leading-tight">
+                        00.0<span class="text-xs text-slateLabel ml-0.5">s</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </header>
 
-    <!-- 中央極大盲點感應區 -->
-    <main class="flex-1 w-full max-w-2xl mx-auto my-2.5 relative flex flex-col min-h-0">
-        <div id="tap-zone" role="button" tabindex="0" aria-label="點擊記錄一次吸氣"
-             class="relative w-full h-full rounded-3xl bg-medical-card/60 border border-gray-800/80 overflow-hidden flex flex-col justify-between p-4 sm:p-6 cursor-pointer transition-colors active:bg-cyan-950/30 shadow-2xl">
+            <!-- RR 中央盲點感應區 -->
+            <div id="rr-tap-zone" role="button" tabindex="0" aria-label="點擊記錄一次吸氣"
+                 class="relative w-full rounded-[24px] bg-[#131B2E]/85 border-2 border-cyanPrimary/40 overflow-hidden flex flex-col justify-between p-3.5 cursor-pointer transition-colors active:bg-cyanPrimary/10 shadow-inner">
 
-            <!-- 背景輔助格線裝飾 -->
-            <div class="absolute inset-0 opacity-[0.035] pointer-events-none"
-                 style="background-image: radial-gradient(#22d3ee 1px, transparent 1px); background-size: 24px 24px;"></div>
+                <!-- 四角盲點定位標記 -->
+                <div class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-cyanBright/50 rounded-tl pointer-events-none"></div>
+                <div class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyanBright/50 rounded-tr pointer-events-none"></div>
+                <div class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-cyanBright/50 rounded-bl pointer-events-none"></div>
+                <div class="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-cyanBright/50 rounded-br pointer-events-none"></div>
 
-            <!-- 上半部：核心 BPM 數值與狀態標籤 -->
-            <div class="relative z-10 flex flex-col items-center justify-center flex-1 text-center pointer-events-none">
-
-                <!-- 臨床狀態評估標籤 -->
-                <div id="clinical-badge" class="mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-gray-800/90 text-gray-400 border border-gray-700/80 transition-all duration-300">
-                    等待觀察病人胸廓起伏
-                </div>
-
-                <!-- 主要每分鐘呼吸次數 (BPM) -->
-                <div class="flex items-baseline justify-center my-1">
-                    <span id="bpm-display" class="font-mono text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter text-white transition-colors duration-200">--</span>
-                    <span class="ml-2 text-base sm:text-xl font-bold text-gray-400">次/分</span>
-                </div>
-
-                <!-- 輔助數據列：近3次瞬時頻率 & 已記錄吸氣次數 -->
-                <div class="grid grid-cols-2 gap-3 sm:gap-6 mt-3 w-full max-w-sm bg-gray-900/80 border border-gray-800/90 rounded-2xl px-4 py-2.5">
-                    <div class="flex flex-col items-center border-r border-gray-800 pr-2">
-                        <span class="text-[11px] text-gray-400">近3次瞬時頻率</span>
-                        <span id="instant-bpm" class="font-mono text-lg sm:text-xl font-bold text-cyan-400 mt-0.5">
-                            -- <span class="text-xs font-normal text-gray-500">BPM</span>
-                        </span>
+                <!-- 上半部：主 BPM 數值與臨床狀態 -->
+                <div class="relative z-10 flex flex-col items-center justify-center text-center py-1 pointer-events-none">
+                    <div id="rr-clinical-badge" class="mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-[#090D16] text-slateLabel border border-borderSlate transition-all duration-300">
+                        等待觀察病人胸廓起伏
                     </div>
-                    <div class="flex flex-col items-center pl-2">
-                        <span class="text-[11px] text-gray-400">已記錄吸氣次數</span>
-                        <span id="tap-count" class="font-mono text-lg sm:text-xl font-bold text-gray-200 mt-0.5">
-                            0 <span class="text-xs font-normal text-gray-500">次</span>
-                        </span>
+
+                    <div class="flex items-baseline justify-center my-0.5">
+                        <span id="rr-bpm-display" class="font-mono text-6xl sm:text-7xl font-black tracking-tighter text-iceText transition-colors duration-200">--</span>
+                        <span class="ml-1.5 text-sm sm:text-base font-extrabold text-slateLabel">次/分</span>
                     </div>
+
+                    <!-- 輔助數據列：近 3 次瞬時頻率 & 已記錄吸氣次數 -->
+                    <div class="grid grid-cols-2 gap-2 mt-2 w-full bg-[#090D16]/85 border border-borderSlate rounded-xl px-3 py-2">
+                        <div class="flex flex-col items-center border-r border-borderSlate pr-2">
+                            <span class="text-[10px] font-bold text-slateLabel">近3次瞬時頻率</span>
+                            <span id="rr-instant-bpm" class="font-mono text-base sm:text-lg font-black text-cyanBright mt-0.5">
+                                -- <span class="text-[10px] font-bold text-slateLabel">BPM</span>
+                            </span>
+                        </div>
+                        <div class="flex flex-col items-center pl-2">
+                            <span class="text-[10px] font-bold text-slateLabel">已記錄吸氣次數</span>
+                            <span id="rr-tap-count" class="font-mono text-base sm:text-lg font-black text-iceText mt-0.5">
+                                0 <span class="text-[10px] font-bold text-slateLabel">次</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <p id="rr-tap-instruction" class="mt-2.5 text-[11px] font-extrabold text-cyanBright animate-pulse">
+                        見到病人「吸一口氣」即點擊此區域任何位置
+                    </p>
                 </div>
 
-                <!-- 盲點操作提示 -->
-                <p id="tap-instruction" class="mt-4 text-xs sm:text-sm text-cyan-400/85 font-medium animate-pulse">
-                    見到病人「吸一口氣」即點擊此區域任何位置
-                </p>
-            </div>
-
-            <!-- 下半部：呼吸節律穩定度與間隔柱狀圖 -->
-            <div class="relative z-10 w-full bg-gray-950/75 border border-gray-800/80 rounded-2xl p-3 pointer-events-none shrink-0">
-                <div class="flex items-center justify-between mb-2 gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-xs font-semibold text-gray-300 truncate">呼吸節律與間隔 (秒)</span>
-                        <span id="rhythm-status" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-medium shrink-0">數據不足</span>
+                <!-- 下半部：呼吸節律穩定度與間隔柱狀圖 -->
+                <div class="relative z-10 w-full bg-[#090D16]/85 border border-borderSlate rounded-xl p-2.5 mt-2.5 pointer-events-none">
+                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-[11px] font-bold text-iceText truncate">節律與間隔 (秒)</span>
+                            <span id="rr-rhythm-status" class="text-[10px] px-1.5 py-0.5 rounded bg-[#131B2E] text-slateLabel font-bold shrink-0">數據不足</span>
+                        </div>
+                        <span id="rr-last-interval" class="font-mono text-[11px] font-bold text-slateLabel shrink-0">最新間隔: -- s</span>
                     </div>
-                    <span id="last-interval" class="font-mono text-xs text-gray-400 shrink-0">最新間隔: -- s</span>
-                </div>
 
-                <!-- 呼吸間隔柱狀圖容器 -->
-                <div id="interval-chart" class="h-14 w-full flex items-end gap-1.5 pt-3 px-1 bg-gray-900/50 rounded-xl border border-gray-800/50 overflow-hidden">
-                    <div class="w-full h-full flex items-center justify-center text-xs text-gray-600">
-                        第 2 次點擊起顯示每次呼吸間隔視覺圖
+                    <div id="rr-interval-chart" class="h-12 w-full flex items-end gap-1 pt-2.5 px-1 bg-[#111827]/70 rounded-lg border border-borderSlate/60 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center text-[11px] text-slateLabel/70">
+                            第 2 次點擊起顯示呼吸間隔柱狀圖
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </main>
 
-    <!-- 底部控制列與臨床參考值 -->
-    <footer class="w-full max-w-2xl mx-auto flex flex-col gap-2 shrink-0 z-10">
-        <!-- 控制按鈕區 (防誤觸：復原上一下 + 3秒內連按兩次重設) -->
-        <div class="grid grid-cols-2 gap-3">
-            <button id="btn-undo" type="button" disabled
-                    class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm sm:text-base bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-750 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-md">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
-                </svg>
-                <span>復原上一下</span>
-            </button>
+            <!-- RR 底部控制列：復原上一下 + 防誤觸重設 -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-rr-undo" type="button" disabled
+                        class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-black text-xs sm:text-sm bg-[#131B2E] text-iceText border border-borderSlate hover:border-cyanPrimary/50 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all">
+                    <svg class="w-4 h-4 shrink-0 text-cyanBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                    </svg>
+                    <span>復原上一下</span>
+                </button>
 
-            <button id="btn-reset" type="button" disabled
-                    class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm sm:text-base bg-gray-800 text-red-400 border border-gray-700 hover:bg-gray-750 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-md">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                </svg>
-                <span id="reset-text">重設 (Reset)</span>
-            </button>
-        </div>
+                <button id="btn-rr-reset" type="button" disabled
+                        class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-black text-xs sm:text-sm bg-[#131B2E] text-crimsonBright border border-borderSlate hover:border-crimsonFast/50 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="rr-reset-text">重設 (Reset)</span>
+                </button>
+            </div>
 
-        <!-- 成人臨床參考值列 -->
-        <div class="bg-gray-900/90 border border-gray-800/80 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between text-[11px] text-gray-400 gap-1">
-            <span class="font-semibold text-gray-300">成人臨床參考：</span>
-            <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i>過緩 &lt;12</span>
-                <span class="flex items-center gap-1 text-emerald-400 font-medium"><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i>正常 12–20</span>
-                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-red-400 inline-block"></i>過速 &gt;20 次/分</span>
+            <!-- 成人臨床參考值列 -->
+            <div class="bg-[#090D16]/90 border border-borderSlate rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between text-[10px] font-bold text-slateLabel gap-1">
+                <span class="text-iceText">成人參考：</span>
+                <div class="flex items-center gap-2.5">
+                    <span class="flex items-center gap-1 text-amberBright"><i class="w-2 h-2 rounded-full bg-amberBright inline-block"></i>過緩 &lt;12</span>
+                    <span class="flex items-center gap-1 text-emeraldBright"><i class="w-2 h-2 rounded-full bg-emeraldBright inline-block"></i>正常 12–20</span>
+                    <span class="flex items-center gap-1 text-crimsonBright"><i class="w-2 h-2 rounded-full bg-crimsonBright inline-block"></i>過速 &gt;20</span>
+                </div>
             </div>
         </div>
-    </footer>
 
-    <!-- 無阻斷式里程碑提示 Toast -->
-    <div id="milestone-toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-cyan-500 text-gray-950 font-bold px-4 py-1.5 rounded-full text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-        已達 15 秒標準觀察時間
+        <!-- 無阻斷式提示 Toast -->
+        <div id="milestone-toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-cyanBright text-[#090D16] font-black px-4 py-1.5 rounded-full text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+            已達 15 秒標準觀察時間
+        </div>
     </div>
 
     <script>
         /**
-         * 醫療專用每分鐘呼吸次數 (RR) 計算器核心邏輯
-         * 包含 Screen Wake Lock 防休眠、高精度計時、節律變異係數 (CV) 與防誤觸控制
+         * 單一整合救護低光護眼計算器：點滴直式 (IV) & 呼吸頻率 (RR)
+         * 兩個計算器各自維持獨立狀態、計時器與測速邏輯，透過頂部切換制即時切換。
          */
         document.addEventListener('DOMContentLoaded', () => {
-            // 呼吸計時與狀態變數
-            let tapTimestamps = [];          // 儲存每次吸氣點擊的高精度時間戳 (ms)
-            let timerInterval = null;        // 經過時間更新計時器
-            let milestonesReached = {        // 15s / 30s / 60s 里程碑狀態
-                15: false,
-                30: false,
-                60: false
-            };
-            let resetConfirmTimeout = null;  // 重設二次確認逾時計時器
-            let isResetConfirming = false;
+            // =================================================================
+            // 0. 頂部統一切換制與共用回饋工具
+            // =================================================================
+            let activeMode = 'iv'; // 'iv' | 'rr'
+            let feedbackEnabled = true; // IV 盲點聲震開關
+            let audioCtx = null;
 
-            // Screen Wake Lock 狀態變數
+            const tabSwitchIv = document.getElementById('tab-switch-iv');
+            const tabSwitchRr = document.getElementById('tab-switch-rr');
+            const viewIv = document.getElementById('view-iv');
+            const viewRr = document.getElementById('view-rr');
+            const ivHeaderActions = document.getElementById('iv-header-actions');
+            const rrHeaderActions = document.getElementById('rr-header-actions');
+            const headerTitle = document.getElementById('header-title');
+            const headerSubtitle = document.getElementById('header-subtitle');
+            const milestoneToast = document.getElementById('milestone-toast');
+
+            function showToast(message) {
+                milestoneToast.textContent = message;
+                milestoneToast.classList.remove('opacity-0');
+                milestoneToast.classList.add('opacity-100');
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => {
+                    milestoneToast.classList.remove('opacity-100');
+                    milestoneToast.classList.add('opacity-0');
+                }, 2200);
+            }
+
+            /**
+             * 切換「點滴直式 (IV)」與「呼吸頻率 (RR)」視圖，保留各自獨立狀態
+             */
+            function switchCalculatorMode(mode) {
+                if (mode === activeMode) return;
+                activeMode = mode;
+
+                const activeTabClass = 'py-2 px-3 rounded-xl text-xs sm:text-[13px] font-black tracking-wide bg-cyanPrimary text-[#090D16] shadow-[0_0_14px_rgba(6,182,212,0.4)] transition-all flex items-center justify-center gap-1.5';
+                const inactiveTabClass = 'py-2 px-3 rounded-xl text-xs sm:text-[13px] font-extrabold tracking-wide text-slateLabel hover:text-iceText bg-transparent transition-all flex items-center justify-center gap-1.5';
+
+                if (mode === 'iv') {
+                    tabSwitchIv.className = activeTabClass;
+                    tabSwitchIv.setAttribute('aria-selected', 'true');
+                    tabSwitchRr.className = inactiveTabClass;
+                    tabSwitchRr.setAttribute('aria-selected', 'false');
+
+                    viewIv.classList.remove('hidden');
+                    viewIv.classList.add('flex');
+                    viewRr.classList.add('hidden');
+                    viewRr.classList.remove('flex');
+
+                    ivHeaderActions.classList.remove('hidden');
+                    ivHeaderActions.classList.add('flex');
+                    rrHeaderActions.classList.add('hidden');
+                    rrHeaderActions.classList.remove('flex');
+
+                    headerTitle.textContent = '點滴直式';
+                    headerSubtitle.textContent = 'LOW-LIGHT EMS · IV DRIP';
+                } else {
+                    tabSwitchRr.className = activeTabClass;
+                    tabSwitchRr.setAttribute('aria-selected', 'true');
+                    tabSwitchIv.className = inactiveTabClass;
+                    tabSwitchIv.setAttribute('aria-selected', 'false');
+
+                    viewRr.classList.remove('hidden');
+                    viewRr.classList.add('flex');
+                    viewIv.classList.add('hidden');
+                    viewIv.classList.remove('flex');
+
+                    rrHeaderActions.classList.remove('hidden');
+                    rrHeaderActions.classList.add('flex');
+                    ivHeaderActions.classList.add('hidden');
+                    ivHeaderActions.classList.remove('flex');
+
+                    headerTitle.textContent = '呼吸頻率 RR';
+                    headerSubtitle.textContent = 'LOW-LIGHT EMS · RESPIRATORY RATE';
+
+                    // 切入 RR 模式時確保嘗試申請 Screen Wake Lock
+                    requestScreenWakeLock();
+                }
+            }
+
+            tabSwitchIv.addEventListener('click', () => switchCalculatorMode('iv'));
+            tabSwitchRr.addEventListener('click', () => switchCalculatorMode('rr'));
+
+            // =================================================================
+            // 1. 「點滴直式 (IV)」計算器獨立狀態與邏輯
+            // =================================================================
+            const inputVolume = document.getElementById('input-volume');
+            const inputFactor = document.getElementById('input-factor');
+            const inputTime = document.getElementById('input-time');
+            const btnTimeUnit = document.getElementById('btn-time-unit');
+            const timeUnitLabel = document.getElementById('time-unit-label');
+            const btnResetAll = document.getElementById('btn-reset-all');
+
+            const btnToggleFeedback = document.getElementById('btn-toggle-feedback');
+            const iconSoundOn = document.getElementById('icon-sound-on');
+            const iconSoundOff = document.getElementById('icon-sound-off');
+            const feedbackStatusText = document.getElementById('feedback-status-text');
+
+            const quickVolBtns = document.querySelectorAll('.quick-vol');
+            const quickFacBtns = document.querySelectorAll('.quick-fac');
+            const quickTimeBtns = document.querySelectorAll('.quick-time');
+
+            const comparisonPanel = document.getElementById('comparison-panel');
+            const headerTarget = document.getElementById('header-target');
+            const headerActual = document.getElementById('header-actual');
+            const target1sRound = document.getElementById('target-1s-round');
+            const target1sExact = document.getElementById('target-1s-exact');
+            const target2sRound = document.getElementById('target-2s-round');
+            const target2sExact = document.getElementById('target-2s-exact');
+            const actual1sContainer = document.getElementById('actual-1s-container');
+            const actual2sContainer = document.getElementById('actual-2s-container');
+            const statusMessage = document.getElementById('status-message');
+
+            const btnTap = document.getElementById('btn-tap');
+            const tapInnerRing = document.getElementById('tap-inner-ring');
+            const tapMainChar = document.getElementById('tap-main-char');
+            const tapFlashLayer = document.getElementById('iv-flash-layer');
+            const rippleContainer = document.getElementById('iv-ripple-container');
+            const tapCounterBadge = document.getElementById('tap-counter-badge');
+            const tapHint = document.getElementById('tap-hint');
+            const btnResetTap = document.getElementById('btn-reset-tap');
+
+            const summaryGttMin = document.getElementById('summary-gtt-min');
+            const summaryMlHr = document.getElementById('summary-ml-hr');
+
+            let ivTimeUnit = 'min'; // 'min' | 'hr'
+            let targetGttPerSec = 0;
+            let ivStatusTheme = 'default'; // 'default' | 'green' | 'amber' | 'red'
+            let ivTapTimestamps = [];
+            let ivAutoResetTimer = null;
+            const IV_MAX_TAP_HISTORY = 5;
+            const IV_IDLE_TIMEOUT_MS = 5000;
+
+            function playIvTapSound(status = 'default') {
+                if (!feedbackEnabled) return;
+                try {
+                    if (!audioCtx) {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        audioCtx = new AudioContext();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const now = audioCtx.currentTime;
+
+                    let freq = 660;
+                    if (status === 'green') freq = 880;
+                    else if (status === 'red') freq = 1046;
+                    else if (status === 'amber') freq = 520;
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.75, now + 0.055);
+
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.065);
+                } catch (e) {
+                    // 忽略音訊異常
+                }
+            }
+
+            function triggerIvHaptic(status = 'default') {
+                if (!feedbackEnabled || !navigator.vibrate) return;
+                try {
+                    if (status === 'green') {
+                        navigator.vibrate(35);
+                    } else if (status === 'red' || status === 'amber') {
+                        navigator.vibrate([25, 30, 25]);
+                    } else {
+                        navigator.vibrate(25);
+                    }
+                } catch (e) {
+                    // 忽略不支援震動裝置
+                }
+            }
+
+            function updateIvQuickTagStyles() {
+                const activeClass = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-cyanPrimary text-[#090D16] shadow-[0_0_8px_rgba(6,182,212,0.4)] transition-colors';
+                const inactiveClass = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors';
+
+                const currentVol = parseFloat(inputVolume.value);
+                quickVolBtns.forEach(btn => {
+                    btn.className = `quick-vol ${parseFloat(btn.dataset.vol) === currentVol ? activeClass : inactiveClass}`;
+                });
+
+                const currentFac = parseFloat(inputFactor.value);
+                quickFacBtns.forEach(btn => {
+                    const activeFac = 'text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-cyanPrimary text-[#090D16] shadow-[0_0_8px_rgba(6,182,212,0.4)] transition-colors';
+                    const inactiveFac = 'text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#131B2E] border border-borderSlate text-slateLabel hover:text-iceText transition-colors';
+                    btn.className = `quick-fac ${parseFloat(btn.dataset.fac) === currentFac ? activeFac : inactiveFac}`;
+                });
+
+                const currentTimeMin = ivTimeUnit === 'min' ? parseFloat(inputTime.value) : parseFloat(inputTime.value) * 60;
+                quickTimeBtns.forEach(btn => {
+                    btn.className = `quick-time ${parseFloat(btn.dataset.time) === currentTimeMin ? activeClass : inactiveClass}`;
+                });
+            }
+
+            function calculateIvTarget() {
+                const volume = parseFloat(inputVolume.value) || 0;
+                const factor = parseFloat(inputFactor.value) || 0;
+                const timeVal = parseFloat(inputTime.value) || 0;
+
+                updateIvQuickTagStyles();
+
+                if (volume <= 0 || factor <= 0 || timeVal <= 0) {
+                    targetGttPerSec = 0;
+                    target1sRound.textContent = '0';
+                    target1sExact.textContent = '(0.0)';
+                    target2sRound.textContent = '0';
+                    target2sExact.textContent = '(0.0)';
+                    summaryGttMin.textContent = '0';
+                    summaryMlHr.textContent = '0';
+                    evaluateIvSpeedMatch(null);
+                    return;
+                }
+
+                const totalSeconds = ivTimeUnit === 'min' ? timeVal * 60 : timeVal * 3600;
+                const totalHours = ivTimeUnit === 'min' ? timeVal / 60 : timeVal;
+
+                targetGttPerSec = (volume * factor) / totalSeconds;
+
+                const drops1s = targetGttPerSec * 1;
+                const drops2s = targetGttPerSec * 2;
+
+                target1sRound.textContent = Math.round(drops1s);
+                target1sExact.textContent = `(${drops1s.toFixed(1)})`;
+
+                target2sRound.textContent = Math.round(drops2s);
+                target2sExact.textContent = `(${drops2s.toFixed(1)})`;
+
+                summaryGttMin.textContent = Math.round(targetGttPerSec * 60);
+                summaryMlHr.textContent = Math.round(volume / totalHours);
+
+                evaluateIvSpeedMatch(null);
+            }
+
+            function setIvPanelTheme(theme) {
+                ivStatusTheme = theme;
+                const actualNums = document.querySelectorAll('.actual-num');
+                const actualUnits = document.querySelectorAll('.actual-unit');
+
+                comparisonPanel.style.backgroundColor = '';
+                comparisonPanel.className = 'panel-transition w-full border-2 rounded-[22px] px-3.5 py-3 mb-3.5 shadow-inner';
+
+                if (theme === 'green') {
+                    comparisonPanel.style.backgroundColor = 'rgba(16, 185, 129, 0.16)';
+                    comparisonPanel.classList.add('border-emeraldMatch', 'shadow-[0_0_20px_rgba(16,185,129,0.2)]');
+                    headerTarget.className = 'text-[11px] font-extrabold text-emeraldBright tracking-wider';
+                    headerActual.className = 'text-[11px] font-extrabold text-emeraldBright tracking-wider';
+                    statusMessage.className = 'text-xs font-black text-emeraldBright tracking-wide';
+
+                    actualNums.forEach(el => el.className = 'actual-num text-[28px] leading-none font-black text-emeraldBright');
+                    actualUnits.forEach(el => el.className = 'actual-unit text-xs font-bold text-emeraldBright');
+
+                    btnTap.className = 'relative w-full h-[168px] rounded-[26px] bg-[#0B1120] border-2 border-emeraldMatch shadow-[inset_0_0_28px_rgba(16,185,129,0.22)] flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-[0.985] transition-all select-none';
+                    tapInnerRing.className = 'relative z-10 w-[108px] h-[108px] rounded-full border-[3px] border-emeraldBright bg-[#131B2E]/90 shadow-[0_0_22px_rgba(52,211,153,0.4)] flex flex-col items-center justify-center pointer-events-none transition-colors duration-300';
+                    tapMainChar.className = 'text-[32px] font-black text-emeraldBright leading-none tracking-widest';
+                } else if (theme === 'red') {
+                    comparisonPanel.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
+                    comparisonPanel.classList.add('border-crimsonFast', 'shadow-[0_0_20px_rgba(239,68,68,0.18)]');
+                    headerTarget.className = 'text-[11px] font-extrabold text-cyanBright tracking-wider';
+                    headerActual.className = 'text-[11px] font-extrabold text-crimsonBright tracking-wider';
+                    statusMessage.className = 'text-xs font-black text-crimsonBright tracking-wide';
+
+                    actualNums.forEach(el => el.className = 'actual-num text-[28px] leading-none font-black text-crimsonBright');
+                    actualUnits.forEach(el => el.className = 'actual-unit text-xs font-bold text-crimsonBright');
+
+                    btnTap.className = 'relative w-full h-[168px] rounded-[26px] bg-[#0B1120] border-2 border-crimsonFast shadow-[inset_0_0_28px_rgba(239,68,68,0.2)] flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-[0.985] transition-all select-none';
+                    tapInnerRing.className = 'relative z-10 w-[108px] h-[108px] rounded-full border-[3px] border-crimsonBright bg-[#131B2E]/90 shadow-[0_0_22px_rgba(248,113,113,0.35)] flex flex-col items-center justify-center pointer-events-none transition-colors duration-300';
+                    tapMainChar.className = 'text-[32px] font-black text-crimsonBright leading-none tracking-widest';
+                } else if (theme === 'amber') {
+                    comparisonPanel.style.backgroundColor = 'rgba(245, 158, 11, 0.14)';
+                    comparisonPanel.classList.add('border-amberSlow', 'shadow-[0_0_20px_rgba(245,158,11,0.18)]');
+                    headerTarget.className = 'text-[11px] font-extrabold text-cyanBright tracking-wider';
+                    headerActual.className = 'text-[11px] font-extrabold text-amberBright tracking-wider';
+                    statusMessage.className = 'text-xs font-black text-amberBright tracking-wide';
+
+                    actualNums.forEach(el => el.className = 'actual-num text-[28px] leading-none font-black text-amberBright');
+                    actualUnits.forEach(el => el.className = 'actual-unit text-xs font-bold text-amberBright');
+
+                    btnTap.className = 'relative w-full h-[168px] rounded-[26px] bg-[#0B1120] border-2 border-amberSlow shadow-[inset_0_0_28px_rgba(245,158,11,0.2)] flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-[0.985] transition-all select-none';
+                    tapInnerRing.className = 'relative z-10 w-[108px] h-[108px] rounded-full border-[3px] border-amberBright bg-[#131B2E]/90 shadow-[0_0_22px_rgba(251,191,36,0.35)] flex flex-col items-center justify-center pointer-events-none transition-colors duration-300';
+                    tapMainChar.className = 'text-[32px] font-black text-amberBright leading-none tracking-widest';
+                } else {
+                    comparisonPanel.classList.add('bg-[#131B2E]', 'border-[#38BDF8]/30');
+                    headerTarget.className = 'text-[11px] font-extrabold text-cyanBright tracking-wider';
+                    headerActual.className = 'text-[11px] font-extrabold text-slateLabel tracking-wider';
+                    statusMessage.className = 'text-xs font-extrabold text-cyanBright tracking-wide';
+
+                    actualNums.forEach(el => el.className = 'actual-num text-[28px] leading-none font-black text-cyanBright');
+                    actualUnits.forEach(el => el.className = 'actual-unit text-xs font-bold text-cyanBright');
+
+                    btnTap.className = 'relative w-full h-[168px] rounded-[26px] bg-[#0B1120] border-2 border-cyanPrimary/50 shadow-[inset_0_0_24px_rgba(6,182,212,0.12)] flex flex-col items-center justify-center overflow-hidden cursor-pointer active:scale-[0.985] transition-all select-none';
+                    tapInnerRing.className = 'relative z-10 w-[108px] h-[108px] rounded-full border-[3px] border-cyanBright bg-[#131B2E]/90 shadow-[0_0_20px_rgba(34,211,238,0.28)] flex flex-col items-center justify-center pointer-events-none transition-colors duration-300';
+                    tapMainChar.className = 'text-[32px] font-black text-cyanBright leading-none tracking-widest';
+                }
+            }
+
+            function evaluateIvSpeedMatch(overrideActualGttPerSec = null) {
+                if (ivTapTimestamps.length < 2 && overrideActualGttPerSec === null) {
+                    setIvPanelTheme('default');
+                    statusMessage.textContent = '畫面變綠就差唔多岩';
+                    return;
+                }
+
+                let actualGttPerSec = overrideActualGttPerSec;
+                if (actualGttPerSec === null && ivTapTimestamps.length >= 2) {
+                    const firstTime = ivTapTimestamps[0];
+                    const lastTime = ivTapTimestamps[ivTapTimestamps.length - 1];
+                    const intervalsCount = ivTapTimestamps.length - 1;
+                    const avgIntervalSec = ((lastTime - firstTime) / 1000) / intervalsCount;
+                    actualGttPerSec = avgIntervalSec > 0 ? (1 / avgIntervalSec) : 0;
+                }
+
+                if (!actualGttPerSec || targetGttPerSec <= 0) {
+                    setIvPanelTheme('default');
+                    statusMessage.textContent = '畫面變綠就差唔多岩';
+                    return;
+                }
+
+                const diffRatio = (actualGttPerSec - targetGttPerSec) / targetGttPerSec;
+                const absDiffRatio = Math.abs(diffRatio);
+
+                if (absDiffRatio <= 0.15) {
+                    setIvPanelTheme('green');
+                    statusMessage.textContent = '✅ 速度啱啱好！（誤差 ±15% 內）';
+                } else if (diffRatio > 0.15) {
+                    setIvPanelTheme('red');
+                    statusMessage.textContent = `🚨 太快啦（快咗約 ${Math.round(diffRatio * 100)}%，調慢少少）`;
+                } else {
+                    setIvPanelTheme('amber');
+                    statusMessage.textContent = `⚠️ 太慢啦（慢咗約 ${Math.round(absDiffRatio * 100)}%，調快少少）`;
+                }
+            }
+
+            function updateIvActualDisplay(actualGttPerSec) {
+                const actual1s = actualGttPerSec * 1;
+                const actual2s = actualGttPerSec * 2;
+
+                actual1sContainer.innerHTML = `
+                    <span class="actual-num text-[28px] leading-none font-black text-cyanBright">${Math.round(actual1s)}</span>
+                    <span class="actual-unit text-xs font-bold text-cyanBright">滴</span>
+                    <span class="actual-exact text-[11px] font-bold text-slateLabel">(${actual1s.toFixed(1)})</span>
+                `;
+
+                actual2sContainer.innerHTML = `
+                    <span class="actual-num text-[28px] leading-none font-black text-cyanBright">${Math.round(actual2s)}</span>
+                    <span class="actual-unit text-xs font-bold text-cyanBright">滴</span>
+                    <span class="actual-exact text-[11px] font-bold text-slateLabel">(${actual2s.toFixed(1)})</span>
+                `;
+
+                evaluateIvSpeedMatch(actualGttPerSec);
+            }
+
+            function triggerIvVisualPulse(theme) {
+                let flashBg = 'rgba(34, 211, 238, 0.28)';
+                let rippleBorder = 'border-cyanBright bg-cyanPrimary/15';
+
+                if (theme === 'green') {
+                    flashBg = 'rgba(52, 211, 153, 0.35)';
+                    rippleBorder = 'border-emeraldBright bg-emeraldMatch/20';
+                } else if (theme === 'red') {
+                    flashBg = 'rgba(248, 113, 113, 0.35)';
+                    rippleBorder = 'border-crimsonBright bg-crimsonFast/20';
+                } else if (theme === 'amber') {
+                    flashBg = 'rgba(251, 191, 36, 0.35)';
+                    rippleBorder = 'border-amberBright bg-amberSlow/20';
+                }
+
+                tapFlashLayer.style.backgroundColor = flashBg;
+                tapFlashLayer.classList.remove('iv-flash-overlay');
+                void tapFlashLayer.offsetWidth;
+                tapFlashLayer.classList.add('iv-flash-overlay');
+
+                const ripple = document.createElement('div');
+                ripple.className = `iv-tap-ripple absolute w-[108px] h-[108px] rounded-full border-4 ${rippleBorder}`;
+                rippleContainer.appendChild(ripple);
+
+                ripple.addEventListener('animationend', () => {
+                    ripple.remove();
+                });
+            }
+
+            function resetIvTapping(isAutoTimeout = false) {
+                clearTimeout(ivAutoResetTimer);
+                ivTapTimestamps = [];
+
+                const placeholderHTML = `<span class="w-7 h-1.5 bg-slateLabel/30 rounded-full inline-block my-2"></span>`;
+                actual1sContainer.innerHTML = placeholderHTML;
+                actual2sContainer.innerHTML = placeholderHTML;
+
+                setIvPanelTheme('default');
+                statusMessage.textContent = '畫面變綠就差唔多岩';
+
+                tapCounterBadge.classList.add('hidden');
+                btnResetTap.classList.add('hidden');
+
+                tapHint.textContent = isAutoTimeout ? '已自動重置，成個框任篤開始測速' : '望住滴壺，成個框任篤 · 再篤一下出速度';
+                tapHint.className = 'relative z-10 mt-2 text-[11px] font-extrabold text-slateLabel pointer-events-none';
+            }
+
+            function handleIvTap() {
+                const now = performance.now();
+
+                clearTimeout(ivAutoResetTimer);
+                ivAutoResetTimer = setTimeout(() => {
+                    resetIvTapping(true);
+                }, IV_IDLE_TIMEOUT_MS);
+
+                ivTapTimestamps.push(now);
+                if (ivTapTimestamps.length > IV_MAX_TAP_HISTORY) {
+                    ivTapTimestamps.shift();
+                }
+
+                btnResetTap.classList.remove('hidden');
+                tapCounterBadge.classList.remove('hidden');
+                tapCounterBadge.textContent = `已篤 ${ivTapTimestamps.length} 下`;
+
+                if (ivTapTimestamps.length === 1) {
+                    tapHint.textContent = '再篤一下就有速度（可繼續盲篤）';
+                    tapHint.className = 'relative z-10 mt-2 text-[11px] font-extrabold text-cyanBright animate-pulse pointer-events-none';
+                    triggerIvVisualPulse('default');
+                    playIvTapSound('default');
+                    triggerIvHaptic('default');
+                } else {
+                    const firstTime = ivTapTimestamps[0];
+                    const lastTime = ivTapTimestamps[ivTapTimestamps.length - 1];
+                    const intervalsCount = ivTapTimestamps.length - 1;
+                    const avgIntervalSec = ((lastTime - firstTime) / 1000) / intervalsCount;
+                    const actualGttPerSec = avgIntervalSec > 0 ? (1 / avgIntervalSec) : 0;
+
+                    updateIvActualDisplay(actualGttPerSec);
+                    tapHint.textContent = `實測約 ${Math.round(actualGttPerSec * 60)} 滴/分鐘（5秒無動作自動重置）`;
+                    tapHint.className = 'relative z-10 mt-2 text-[11px] font-bold text-slateLabel pointer-events-none';
+
+                    triggerIvVisualPulse(ivStatusTheme);
+                    playIvTapSound(ivStatusTheme);
+                    triggerIvHaptic(ivStatusTheme);
+                }
+            }
+
+            [inputVolume, inputFactor, inputTime].forEach(input => {
+                input.addEventListener('input', calculateIvTarget);
+                input.addEventListener('focus', function() {
+                    this.select();
+                });
+            });
+
+            quickVolBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    inputVolume.value = btn.dataset.vol;
+                    calculateIvTarget();
+                });
+            });
+
+            quickFacBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    inputFactor.value = btn.dataset.fac;
+                    calculateIvTarget();
+                });
+            });
+
+            quickTimeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mins = parseFloat(btn.dataset.time);
+                    inputTime.value = ivTimeUnit === 'hr' ? (mins / 60).toString() : mins.toString();
+                    calculateIvTarget();
+                });
+            });
+
+            btnTimeUnit.addEventListener('click', () => {
+                if (ivTimeUnit === 'min') {
+                    ivTimeUnit = 'hr';
+                    timeUnitLabel.textContent = '小時';
+                    if (parseFloat(inputTime.value) === 60) inputTime.value = '1';
+                } else {
+                    ivTimeUnit = 'min';
+                    timeUnitLabel.textContent = '分鐘';
+                    if (parseFloat(inputTime.value) === 1) inputTime.value = '60';
+                }
+                calculateIvTarget();
+            });
+
+            btnToggleFeedback.addEventListener('click', () => {
+                feedbackEnabled = !feedbackEnabled;
+                if (feedbackEnabled) {
+                    iconSoundOn.classList.remove('hidden');
+                    iconSoundOff.classList.add('hidden');
+                    feedbackStatusText.textContent = '聲震開';
+                    btnToggleFeedback.className = 'h-8 px-2.5 rounded-full border border-cyanPrimary/40 bg-cyanPrimary/15 text-cyanBright flex items-center gap-1 active:scale-95 transition-all';
+                    playIvTapSound('default');
+                    triggerIvHaptic('default');
+                } else {
+                    iconSoundOn.classList.add('hidden');
+                    iconSoundOff.classList.remove('hidden');
+                    feedbackStatusText.textContent = '靜音';
+                    btnToggleFeedback.className = 'h-8 px-2.5 rounded-full border border-borderSlate bg-[#131B2E] text-slateLabel flex items-center gap-1 active:scale-95 transition-all';
+                }
+            });
+
+            btnTap.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                handleIvTap();
+            });
+
+            btnTap.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    handleIvTap();
+                }
+            });
+
+            btnResetTap.addEventListener('click', (e) => {
+                e.stopPropagation();
+                resetIvTapping(false);
+            });
+
+            btnResetAll.addEventListener('click', () => {
+                inputVolume.value = '100';
+                inputFactor.value = '20';
+                inputTime.value = '60';
+                ivTimeUnit = 'min';
+                timeUnitLabel.textContent = '分鐘';
+                resetIvTapping(false);
+                calculateIvTarget();
+            });
+
+            calculateIvTarget();
+
+            // =================================================================
+            // 2. 「呼吸頻率 (RR)」計算器獨立狀態與邏輯
+            // =================================================================
+            let rrTapTimestamps = [];
+            let rrTimerInterval = null;
+            let rrMilestonesReached = { 15: false, 30: false, 60: false };
+            let rrResetConfirmTimeout = null;
+            let isRrResetConfirming = false;
+
             let wakeLockSentinel = null;
             let wakeLockFallbackActive = false;
 
-            // DOM 元素快取
-            const tapZone = document.getElementById('tap-zone');
-            const bpmDisplay = document.getElementById('bpm-display');
-            const instantBpmDisplay = document.getElementById('instant-bpm');
-            const tapCountDisplay = document.getElementById('tap-count');
-            const elapsedTimeDisplay = document.getElementById('elapsed-time');
-            const statusDot = document.getElementById('status-dot');
-            const statusText = document.getElementById('status-text');
-            const clinicalBadge = document.getElementById('clinical-badge');
-            const tapInstruction = document.getElementById('tap-instruction');
-            const rhythmStatus = document.getElementById('rhythm-status');
-            const lastIntervalDisplay = document.getElementById('last-interval');
-            const intervalChart = document.getElementById('interval-chart');
-            const btnUndo = document.getElementById('btn-undo');
-            const btnReset = document.getElementById('btn-reset');
-            const resetText = document.getElementById('reset-text');
-            const milestoneToast = document.getElementById('milestone-toast');
+            const rrTapZone = document.getElementById('rr-tap-zone');
+            const rrBpmDisplay = document.getElementById('rr-bpm-display');
+            const rrInstantBpmDisplay = document.getElementById('rr-instant-bpm');
+            const rrTapCountDisplay = document.getElementById('rr-tap-count');
+            const rrElapsedTimeDisplay = document.getElementById('rr-elapsed-time');
+            const rrStatusDot = document.getElementById('rr-status-dot');
+            const rrStatusText = document.getElementById('rr-status-text');
+            const rrClinicalBadge = document.getElementById('rr-clinical-badge');
+            const rrTapInstruction = document.getElementById('rr-tap-instruction');
+            const rrRhythmStatus = document.getElementById('rr-rhythm-status');
+            const rrLastIntervalDisplay = document.getElementById('rr-last-interval');
+            const rrIntervalChart = document.getElementById('rr-interval-chart');
+            const btnRrUndo = document.getElementById('btn-rr-undo');
+            const btnRrReset = document.getElementById('btn-rr-reset');
+            const rrResetText = document.getElementById('rr-reset-text');
 
             const wakeLockBadge = document.getElementById('wakelock-badge');
             const wakeLockDot = document.getElementById('wakelock-dot');
             const wakeLockText = document.getElementById('wakelock-text');
 
-            const badges = {
+            const rrBadges = {
                 15: document.getElementById('badge-15'),
                 30: document.getElementById('badge-30'),
                 60: document.getElementById('badge-60')
             };
 
-            /**
-             * 更新 Wake Lock 狀態徽章顯示
-             * @param {'active'|'unsupported'|'fallback'} state
-             */
             function updateWakeLockUI(state) {
-                wakeLockBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border transition-colors duration-300';
+                wakeLockBadge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-colors duration-300';
                 if (state === 'active') {
-                    wakeLockBadge.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border-emerald-700/60');
-                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    wakeLockBadge.classList.add('bg-emeraldMatch/15', 'text-emeraldBright', 'border-emeraldMatch/50');
+                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-emeraldBright';
                     wakeLockText.textContent = '螢幕常亮已啟用';
                 } else if (state === 'fallback') {
-                    wakeLockBadge.classList.add('bg-cyan-950/70', 'text-cyan-300', 'border-cyan-800/60');
-                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400';
+                    wakeLockBadge.classList.add('bg-cyanPrimary/15', 'text-cyanBright', 'border-cyanPrimary/50');
+                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-cyanBright';
                     wakeLockText.textContent = '常亮備援模式';
                 } else {
-                    wakeLockBadge.classList.add('bg-gray-800/90', 'text-gray-400', 'border-gray-700/80');
-                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                    wakeLockBadge.classList.add('bg-[#131B2E]', 'text-slateLabel', 'border-borderSlate');
+                    wakeLockDot.className = 'w-1.5 h-1.5 rounded-full bg-amberBright';
                     wakeLockText.textContent = '不支援防休眠';
                 }
             }
 
-            /**
-             * 請求 Screen Wake Lock 防止螢幕休眠
-             */
             async function requestScreenWakeLock() {
                 try {
                     if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
@@ -356,45 +1130,35 @@
                         updateWakeLockUI('unsupported');
                     }
                 } catch (err) {
-                    // 部分瀏覽器在未有使用者互動或特定模式下可能拒絕 Wake Lock
                     wakeLockFallbackActive = true;
                     updateWakeLockUI('fallback');
                 }
             }
 
-            /**
-             * 觸覺震動回饋
-             * @param {number|number[]} pattern
-             */
-            function triggerHaptic(pattern) {
+            function triggerRrHaptic(pattern) {
                 try {
                     if (navigator && typeof navigator.vibrate === 'function') {
                         navigator.vibrate(pattern);
                     }
                 } catch (e) {
-                    // iOS Safari 預設不支援 navigator.vibrate，安全略過
+                    // 安全略過
                 }
             }
 
-            /**
-             * 視覺波紋與邊框短暫閃光回饋
-             * @param {number} [clientX]
-             * @param {number} [clientY]
-             */
-            function triggerVisualFeedback(clientX, clientY) {
-                tapZone.classList.remove('flash-active');
-                void tapZone.offsetWidth;
-                tapZone.classList.add('flash-active');
+            function triggerRrVisualFeedback(clientX, clientY) {
+                rrTapZone.classList.remove('rr-flash-active');
+                void rrTapZone.offsetWidth;
+                rrTapZone.classList.add('rr-flash-active');
 
-                const rect = tapZone.getBoundingClientRect();
+                const rect = rrTapZone.getBoundingClientRect();
                 const x = (typeof clientX === 'number') ? (clientX - rect.left) : (rect.width / 2);
                 const y = (typeof clientY === 'number') ? (clientY - rect.top) : (rect.height / 2);
 
                 const ripple = document.createElement('div');
-                ripple.className = 'tap-ripple';
+                ripple.className = 'rr-tap-ripple';
                 ripple.style.left = `${x}px`;
                 ripple.style.top = `${y}px`;
-                tapZone.appendChild(ripple);
+                rrTapZone.appendChild(ripple);
 
                 setTimeout(() => {
                     if (ripple.parentNode) {
@@ -403,100 +1167,48 @@
                 }, 650);
             }
 
-            /**
-             * 顯示無阻斷式里程碑提示
-             * @param {string} message
-             */
-            function showToast(message) {
-                milestoneToast.textContent = message;
-                milestoneToast.classList.remove('opacity-0');
-                milestoneToast.classList.add('opacity-100');
-                setTimeout(() => {
-                    milestoneToast.classList.remove('opacity-100');
-                    milestoneToast.classList.add('opacity-0');
-                }, 2200);
-            }
-
-            /**
-             * 點亮時間里程碑徽章 (15s / 30s / 60s)
-             * @param {number} sec
-             */
-            function highlightMilestoneBadge(sec) {
-                const badge = badges[sec];
+            function highlightRrMilestoneBadge(sec) {
+                const badge = rrBadges[sec];
                 if (!badge) return;
-                badge.classList.remove('bg-gray-800', 'text-gray-500', 'border-gray-700');
+                badge.classList.remove('bg-[#090D16]', 'text-slateLabel', 'border-borderSlate');
                 if (sec === 60) {
-                    badge.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/60', 'shadow-[0_0_10px_rgba(16,185,129,0.3)]');
+                    badge.classList.add('bg-emeraldMatch/20', 'text-emeraldBright', 'border-emeraldMatch/60');
                 } else {
-                    badge.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/60');
+                    badge.classList.add('bg-cyanPrimary/20', 'text-cyanBright', 'border-cyanPrimary/60');
                 }
             }
 
-            /**
-             * 啟動毫秒級計時器並檢查 15s / 30s / 60s 里程碑
-             */
-            function startTimer() {
-                if (timerInterval) clearInterval(timerInterval);
+            function startRrTimer() {
+                if (rrTimerInterval) clearInterval(rrTimerInterval);
 
-                timerInterval = setInterval(() => {
-                    if (tapTimestamps.length === 0) return;
+                rrTimerInterval = setInterval(() => {
+                    if (rrTapTimestamps.length === 0) return;
 
                     const now = performance.now();
-                    const elapsedSec = (now - tapTimestamps[0]) / 1000;
+                    const elapsedSec = (now - rrTapTimestamps[0]) / 1000;
 
                     const formattedSec = elapsedSec < 10
                         ? `0${elapsedSec.toFixed(1)}`
                         : elapsedSec.toFixed(1);
-                    elapsedTimeDisplay.innerHTML = `${formattedSec}<span class="text-xs text-gray-400 ml-0.5">s</span>`;
+                    rrElapsedTimeDisplay.innerHTML = `${formattedSec}<span class="text-xs text-slateLabel ml-0.5">s</span>`;
 
                     [15, 30, 60].forEach(sec => {
-                        if (elapsedSec >= sec && !milestonesReached[sec]) {
-                            milestonesReached[sec] = true;
-                            highlightMilestoneBadge(sec);
-                            // 雙短震動提示已達標準時間點，不中斷計時
-                            triggerHaptic([45, 65, 45]);
-                            showToast(`已達 ${sec} 秒標準觀察時間`);
+                        if (elapsedSec >= sec && !rrMilestonesReached[sec]) {
+                            rrMilestonesReached[sec] = true;
+                            highlightRrMilestoneBadge(sec);
+                            triggerRrHaptic([45, 65, 45]);
+                            if (activeMode === 'rr') {
+                                showToast(`已達 ${sec} 秒標準觀察時間`);
+                            }
                         }
                     });
                 }, 50);
             }
 
-            /**
-             * 處理每次吸氣點擊
-             * @param {PointerEvent|KeyboardEvent|undefined} e
-             */
-            function handleBreathTap(e) {
-                if (isResetConfirming) {
-                    cancelResetConfirm();
-                }
-
-                // 確保首次點擊時亦嘗試啟動/維持 Wake Lock
-                if (!wakeLockSentinel || wakeLockSentinel.released) {
-                    requestScreenWakeLock();
-                }
-
-                const now = performance.now();
-                tapTimestamps.push(now);
-
-                // 30ms 短震動 + 波紋與邊框閃光
-                triggerHaptic(30);
-                triggerVisualFeedback(e && e.clientX, e && e.clientY);
-
-                if (tapTimestamps.length === 1) {
-                    startTimer();
-                }
-
-                updateUI();
-            }
-
-            /**
-             * 計算變異係數 (CV) 評估呼吸節律穩定度
-             * @param {number[]} intervals
-             */
-            function evaluateRhythmStability(intervals) {
+            function evaluateRrRhythmStability(intervals) {
                 if (intervals.length < 2) {
-                    rhythmStatus.textContent = '觀察節律中...';
-                    rhythmStatus.className = 'text-[11px] px-2 py-0.5 rounded bg-gray-800 text-cyan-300 font-medium shrink-0';
+                    rrRhythmStatus.textContent = '觀察節律中...';
+                    rrRhythmStatus.className = 'text-[10px] px-1.5 py-0.5 rounded bg-cyanPrimary/15 text-cyanBright font-bold shrink-0';
                     return;
                 }
 
@@ -505,27 +1217,22 @@
                 if (mean <= 0) return;
 
                 const variance = sample.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sample.length;
-                const stdDev = Math.sqrt(variance);
-                const cv = stdDev / mean;
+                const cv = Math.sqrt(variance) / mean;
 
                 if (cv <= 0.18) {
-                    rhythmStatus.textContent = '節律規律 (Regular)';
-                    rhythmStatus.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-400 border border-emerald-800/60 font-semibold shrink-0';
+                    rrRhythmStatus.textContent = '節律規律 (Regular)';
+                    rrRhythmStatus.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emeraldMatch/15 text-emeraldBright border border-emeraldMatch/40 font-bold shrink-0';
                 } else {
-                    rhythmStatus.textContent = '節律不整 (Irregular)';
-                    rhythmStatus.className = 'text-[11px] px-2 py-0.5 rounded bg-amber-950/90 text-amber-400 border border-amber-800/60 font-semibold shrink-0';
+                    rrRhythmStatus.textContent = '節律不整 (Irregular)';
+                    rrRhythmStatus.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amberSlow/15 text-amberBright border border-amberSlow/40 font-bold shrink-0';
                 }
             }
 
-            /**
-             * 繪製最近呼吸間隔柱狀圖（單位：秒）
-             * @param {number[]} intervals
-             */
-            function renderIntervalChart(intervals) {
+            function renderRrIntervalChart(intervals) {
                 const displayIntervals = intervals.slice(-12);
                 const maxInterval = Math.max(...displayIntervals, 5);
 
-                intervalChart.innerHTML = '';
+                rrIntervalChart.innerHTML = '';
                 displayIntervals.forEach((val, idx) => {
                     const isLatest = idx === displayIntervals.length - 1;
                     const heightPct = Math.min(100, Math.max(20, (val / maxInterval) * 100));
@@ -534,190 +1241,203 @@
                     barWrapper.className = 'flex-1 h-full flex flex-col justify-end items-center min-w-0';
 
                     const label = document.createElement('span');
-                    label.className = `text-[9px] font-mono mb-0.5 leading-none ${isLatest ? 'text-cyan-300 font-bold' : 'text-gray-400'}`;
+                    label.className = `text-[9px] font-mono mb-0.5 leading-none ${isLatest ? 'text-cyanBright font-bold' : 'text-slateLabel'}`;
                     label.textContent = val.toFixed(1);
 
                     const bar = document.createElement('div');
                     bar.style.height = `${heightPct}%`;
-                    bar.className = `w-full max-w-[24px] rounded-t-sm transition-all duration-300 ${
+                    bar.className = `w-full max-w-[22px] rounded-t-sm transition-all duration-300 ${
                         isLatest
-                            ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]'
-                            : 'bg-gray-700'
+                            ? 'bg-cyanBright shadow-[0_0_8px_rgba(34,211,238,0.5)]'
+                            : 'bg-borderSlate'
                     }`;
 
                     barWrapper.appendChild(label);
                     barWrapper.appendChild(bar);
-                    intervalChart.appendChild(barWrapper);
+                    rrIntervalChart.appendChild(barWrapper);
                 });
             }
 
-            /**
-             * 更新畫面所有數值與狀態
-             */
-            function updateUI() {
-                const count = tapTimestamps.length;
-                tapCountDisplay.innerHTML = `${count} <span class="text-xs font-normal text-gray-500">次</span>`;
+            function updateRrUI() {
+                const count = rrTapTimestamps.length;
+                rrTapCountDisplay.innerHTML = `${count} <span class="text-[10px] font-bold text-slateLabel">次</span>`;
 
-                btnUndo.disabled = count === 0;
-                btnReset.disabled = count === 0;
+                btnRrUndo.disabled = count === 0;
+                btnRrReset.disabled = count === 0;
 
                 if (count === 0) {
-                    statusDot.className = 'w-3 h-3 rounded-full bg-gray-600 shrink-0 transition-colors duration-300';
-                    statusText.textContent = '待機中・首次點擊自動開始計時';
-                    bpmDisplay.textContent = '--';
-                    bpmDisplay.className = 'font-mono text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter text-white transition-colors duration-200';
-                    instantBpmDisplay.innerHTML = '-- <span class="text-xs font-normal text-gray-500">BPM</span>';
-                    clinicalBadge.textContent = '等待觀察病人胸廓起伏';
-                    clinicalBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-gray-800/90 text-gray-400 border border-gray-700/80';
-                    tapInstruction.textContent = '見到病人「吸一口氣」即點擊此區域任何位置';
-                    tapInstruction.classList.add('animate-pulse');
-                    rhythmStatus.textContent = '數據不足';
-                    rhythmStatus.className = 'text-[11px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-medium shrink-0';
-                    lastIntervalDisplay.textContent = '最新間隔: -- s';
-                    intervalChart.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-gray-600">第 2 次點擊起顯示每次呼吸間隔視覺圖</div>';
+                    rrStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slateLabel shrink-0 transition-colors duration-300';
+                    rrStatusText.textContent = '待機中・首次點擊自動計時';
+                    rrBpmDisplay.textContent = '--';
+                    rrBpmDisplay.className = 'font-mono text-6xl sm:text-7xl font-black tracking-tighter text-iceText transition-colors duration-200';
+                    rrInstantBpmDisplay.innerHTML = '-- <span class="text-[10px] font-bold text-slateLabel">BPM</span>';
+                    rrClinicalBadge.textContent = '等待觀察病人胸廓起伏';
+                    rrClinicalBadge.className = 'mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-[#090D16] text-slateLabel border border-borderSlate';
+                    rrTapInstruction.textContent = '見到病人「吸一口氣」即點擊此區域任何位置';
+                    rrTapInstruction.classList.add('animate-pulse');
+                    rrRhythmStatus.textContent = '數據不足';
+                    rrRhythmStatus.className = 'text-[10px] px-1.5 py-0.5 rounded bg-[#131B2E] text-slateLabel font-bold shrink-0';
+                    rrLastIntervalDisplay.textContent = '最新間隔: -- s';
+                    rrIntervalChart.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[11px] text-slateLabel/70">第 2 次點擊起顯示呼吸間隔柱狀圖</div>';
                     return;
                 }
 
                 if (count === 1) {
-                    statusDot.className = 'w-3 h-3 rounded-full bg-cyan-400 animate-ping shrink-0';
-                    statusText.textContent = '計時中・等待下一次吸氣...';
-                    bpmDisplay.textContent = '--';
-                    clinicalBadge.textContent = '已記錄第 1 次吸氣，請繼續觀察';
-                    clinicalBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-cyan-950/80 text-cyan-300 border border-cyan-700/80';
-                    tapInstruction.textContent = '下一次吸氣時再次點擊，即可計算即時頻率';
-                    tapInstruction.classList.remove('animate-pulse');
+                    rrStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyanBright animate-ping shrink-0';
+                    rrStatusText.textContent = '計時中・等待下一次吸氣...';
+                    rrBpmDisplay.textContent = '--';
+                    rrClinicalBadge.textContent = '已記錄第 1 次吸氣，請繼續觀察';
+                    rrClinicalBadge.className = 'mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-cyanPrimary/15 text-cyanBright border border-cyanPrimary/50';
+                    rrTapInstruction.textContent = '下一次吸氣時再次點擊，即可計算即時頻率';
+                    rrTapInstruction.classList.remove('animate-pulse');
                     return;
                 }
 
-                // 第 2 次點擊起：計算平均 BPM ((taps - 1) / elapsedSeconds) * 60
-                statusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0';
-                statusText.textContent = '測量進行中・可隨時讀取數值';
-                tapInstruction.textContent = '持續跟隨病人吸氣節奏點擊';
+                rrStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emeraldBright shadow-[0_0_8px_#34d399] shrink-0';
+                rrStatusText.textContent = '測量進行中・可隨時讀取數值';
+                rrTapInstruction.textContent = '持續跟隨病人吸氣節奏點擊';
 
-                const totalDurationSec = Math.max((tapTimestamps[count - 1] - tapTimestamps[0]) / 1000, 0.05);
-                const avgBpm = ((count - 1) / totalDurationSec) * 60;
-                const roundedAvgBpm = Math.round(avgBpm);
-                bpmDisplay.textContent = roundedAvgBpm;
+                const totalDurationSec = Math.max((rrTapTimestamps[count - 1] - rrTapTimestamps[0]) / 1000, 0.05);
+                const roundedAvgBpm = Math.round(((count - 1) / totalDurationSec) * 60);
+                rrBpmDisplay.textContent = roundedAvgBpm;
 
                 if (roundedAvgBpm < 12) {
-                    bpmDisplay.className = 'font-mono text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter text-amber-400 transition-colors duration-200';
-                    clinicalBadge.textContent = '呼吸偏慢 (Bradypnea < 12)';
-                    clinicalBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/50';
+                    rrBpmDisplay.className = 'font-mono text-6xl sm:text-7xl font-black tracking-tighter text-amberBright transition-colors duration-200';
+                    rrClinicalBadge.textContent = '呼吸偏慢 (Bradypnea < 12)';
+                    rrClinicalBadge.className = 'mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-amberSlow/20 text-amberBright border border-amberSlow/50';
                 } else if (roundedAvgBpm <= 20) {
-                    bpmDisplay.className = 'font-mono text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter text-emerald-400 transition-colors duration-200';
-                    clinicalBadge.textContent = '成人正常範圍 (Normal 12–20)';
-                    clinicalBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+                    rrBpmDisplay.className = 'font-mono text-6xl sm:text-7xl font-black tracking-tighter text-emeraldBright transition-colors duration-200';
+                    rrClinicalBadge.textContent = '成人正常範圍 (Normal 12–20)';
+                    rrClinicalBadge.className = 'mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-emeraldMatch/20 text-emeraldBright border border-emeraldMatch/50';
                 } else {
-                    bpmDisplay.className = 'font-mono text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter text-red-400 transition-colors duration-200';
-                    clinicalBadge.textContent = '呼吸急促 (Tachypnea > 20)';
-                    clinicalBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-red-500/20 text-red-300 border border-red-500/50';
+                    rrBpmDisplay.className = 'font-mono text-6xl sm:text-7xl font-black tracking-tighter text-crimsonBright transition-colors duration-200';
+                    rrClinicalBadge.textContent = '呼吸急促 (Tachypnea > 20)';
+                    rrClinicalBadge.className = 'mb-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-crimsonFast/20 text-crimsonBright border border-crimsonFast/50';
                 }
 
-                // 計算每次間隔與最近 3 次間隔（最近 4 次點擊）之瞬時 BPM
                 const intervals = [];
                 for (let i = 1; i < count; i++) {
-                    intervals.push((tapTimestamps[i] - tapTimestamps[i - 1]) / 1000);
+                    intervals.push((rrTapTimestamps[i] - rrTapTimestamps[i - 1]) / 1000);
                 }
 
                 const latestInterval = intervals[intervals.length - 1];
-                lastIntervalDisplay.textContent = `最新間隔: ${latestInterval.toFixed(2)} s`;
+                rrLastIntervalDisplay.textContent = `最新間隔: ${latestInterval.toFixed(2)} s`;
 
                 const recentIntervals = intervals.slice(-3);
                 const recentSumSec = Math.max(recentIntervals.reduce((acc, val) => acc + val, 0), 0.05);
                 const instantBpm = Math.round((recentIntervals.length / recentSumSec) * 60);
-                instantBpmDisplay.innerHTML = `${instantBpm} <span class="text-xs font-normal text-gray-500">BPM</span>`;
+                rrInstantBpmDisplay.innerHTML = `${instantBpm} <span class="text-[10px] font-bold text-slateLabel">BPM</span>`;
 
-                evaluateRhythmStability(intervals);
-                renderIntervalChart(intervals);
+                evaluateRrRhythmStability(intervals);
+                renderRrIntervalChart(intervals);
             }
 
-            /**
-             * 復原上一次吸氣記錄
-             */
-            function handleUndo() {
-                if (tapTimestamps.length === 0) return;
-                triggerHaptic(25);
-                tapTimestamps.pop();
-
-                if (tapTimestamps.length === 0) {
-                    executeFullReset();
-                } else {
-                    updateUI();
+            function cancelRrResetConfirm() {
+                isRrResetConfirming = false;
+                if (rrResetConfirmTimeout) {
+                    clearTimeout(rrResetConfirmTimeout);
+                    rrResetConfirmTimeout = null;
                 }
+                btnRrReset.classList.remove('bg-crimsonFast', 'text-iceText', 'border-crimsonBright', 'animate-pulse');
+                btnRrReset.classList.add('bg-[#131B2E]', 'text-crimsonBright', 'border-borderSlate');
+                rrResetText.textContent = '重設 (Reset)';
             }
 
-            /**
-             * 重設防誤觸：3 秒內連續點擊兩次才執行重設
-             */
-            function handleResetClick() {
-                if (tapTimestamps.length === 0) return;
-
-                if (!isResetConfirming) {
-                    isResetConfirming = true;
-                    triggerHaptic([30, 40, 30]);
-                    btnReset.classList.remove('bg-gray-800', 'text-red-400', 'border-gray-700');
-                    btnReset.classList.add('bg-red-600', 'text-white', 'border-red-500', 'animate-pulse');
-                    resetText.textContent = '確定重設？再按一次';
-
-                    resetConfirmTimeout = setTimeout(() => {
-                        cancelResetConfirm();
-                    }, 3000);
-                } else {
-                    triggerHaptic(60);
-                    executeFullReset();
+            function executeRrFullReset() {
+                cancelRrResetConfirm();
+                if (rrTimerInterval) {
+                    clearInterval(rrTimerInterval);
+                    rrTimerInterval = null;
                 }
-            }
+                rrTapTimestamps = [];
+                rrMilestonesReached = { 15: false, 30: false, 60: false };
 
-            function cancelResetConfirm() {
-                isResetConfirming = false;
-                if (resetConfirmTimeout) {
-                    clearTimeout(resetConfirmTimeout);
-                    resetConfirmTimeout = null;
-                }
-                btnReset.classList.remove('bg-red-600', 'text-white', 'border-red-500', 'animate-pulse');
-                btnReset.classList.add('bg-gray-800', 'text-red-400', 'border-gray-700');
-                resetText.textContent = '重設 (Reset)';
-            }
-
-            function executeFullReset() {
-                cancelResetConfirm();
-                if (timerInterval) {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                }
-                tapTimestamps = [];
-                milestonesReached = { 15: false, 30: false, 60: false };
-
-                elapsedTimeDisplay.innerHTML = `00.0<span class="text-xs text-gray-400 ml-0.5">s</span>`;
+                rrElapsedTimeDisplay.innerHTML = `00.0<span class="text-xs text-slateLabel ml-0.5">s</span>`;
                 [15, 30, 60].forEach(sec => {
-                    const badge = badges[sec];
-                    badge.className = 'px-1.5 sm:px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-gray-800 text-gray-500 border border-gray-700 transition-all duration-300';
+                    const badge = rrBadges[sec];
+                    badge.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-[#090D16] text-slateLabel border border-borderSlate transition-all duration-300';
                 });
 
-                updateUI();
+                updateRrUI();
             }
 
-            // 綁定零延遲 pointerdown 事件
-            tapZone.addEventListener('pointerdown', (e) => {
+            function handleRrTap(e) {
+                if (isRrResetConfirming) {
+                    cancelRrResetConfirm();
+                }
+
+                if (!wakeLockSentinel || wakeLockSentinel.released) {
+                    requestScreenWakeLock();
+                }
+
+                const now = performance.now();
+                rrTapTimestamps.push(now);
+
+                triggerRrHaptic(30);
+                triggerRrVisualFeedback(e && e.clientX, e && e.clientY);
+
+                if (rrTapTimestamps.length === 1) {
+                    startRrTimer();
+                }
+
+                updateRrUI();
+            }
+
+            function handleRrUndo() {
+                if (rrTapTimestamps.length === 0) return;
+                triggerRrHaptic(25);
+                rrTapTimestamps.pop();
+
+                if (rrTapTimestamps.length === 0) {
+                    executeRrFullReset();
+                } else {
+                    updateRrUI();
+                }
+            }
+
+            function handleRrResetClick() {
+                if (rrTapTimestamps.length === 0) return;
+
+                if (!isRrResetConfirming) {
+                    isRrResetConfirming = true;
+                    triggerRrHaptic([30, 40, 30]);
+                    btnRrReset.classList.remove('bg-[#131B2E]', 'text-crimsonBright', 'border-borderSlate');
+                    btnRrReset.classList.add('bg-crimsonFast', 'text-iceText', 'border-crimsonBright', 'animate-pulse');
+                    rrResetText.textContent = '確定重設？再按一次';
+
+                    rrResetConfirmTimeout = setTimeout(() => {
+                        cancelRrResetConfirm();
+                    }, 3000);
+                } else {
+                    triggerRrHaptic(60);
+                    executeRrFullReset();
+                }
+            }
+
+            rrTapZone.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
                 e.preventDefault();
-                handleBreathTap(e);
+                handleRrTap(e);
             });
 
-            // 鍵盤快捷鍵支援
+            btnRrUndo.addEventListener('click', handleRrUndo);
+            btnRrReset.addEventListener('click', handleRrResetClick);
+
+            // 鍵盤快捷鍵（僅於 RR 視圖且不在輸入框時生效）
             document.addEventListener('keydown', (e) => {
+                if (activeMode !== 'rr') return;
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
                 if (e.code === 'Space' || e.code === 'Enter') {
-                    if (document.activeElement === btnUndo || document.activeElement === btnReset) return;
+                    if (document.activeElement === btnRrUndo || document.activeElement === btnRrReset) return;
                     e.preventDefault();
-                    handleBreathTap(e);
+                    handleRrTap(e);
                 } else if (e.code === 'Backspace' || (e.ctrlKey && e.code === 'KeyZ')) {
                     e.preventDefault();
-                    handleUndo();
+                    handleRrUndo();
                 }
             });
-
-            btnUndo.addEventListener('click', handleUndo);
-            btnReset.addEventListener('click', handleResetClick);
 
             // 載入時請求 Wake Lock，並於返回前景時自動重新申請
             requestScreenWakeLock();
